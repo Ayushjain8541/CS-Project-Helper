@@ -7,22 +7,35 @@ export interface Project {
     created_at: string;
 }
 
-export async function getProjects(): Promise<Project[]> {
-    const response = await fetch(`${API_BASE_URL}/projects`);
-    return response.json();
+export async function getProjects(token:string): Promise<Project[]> {
+    const res = await fetch(`${API_BASE_URL}/projects`, {
+        headers: {
+            Authorization: `Bearer ${token}`,
+        },
+    });
+
+    if (!res.ok) {
+        throw new Error("Failed to fetch projects");
+    }
+
+    return res.json()
 }
 
 export async function createProject(data: {
     title: string;
-    description: string;
-}): Promise<Project> {
+    description: string; }, token: string): Promise<Project> {
     const response = await fetch(`${API_BASE_URL}/projects`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(data),
     });
+    if (!response.ok) {
+        throw new Error("Failed to create project");
+    }
 
     return response.json();
 }
+

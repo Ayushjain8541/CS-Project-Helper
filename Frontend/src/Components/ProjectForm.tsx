@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { createProject } from "../api/projects";
+import { useAuth } from "../auth/AuthContext";
 
 interface Props {
     onProjectCreated: () => void;
@@ -8,10 +9,21 @@ interface Props {
 export default function ProjectForm({ onProjectCreated }: Props) {
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
+    const { token } = useAuth();
 
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
-        await createProject({ title, description });
+
+        if (!token) {
+            alert("You must be logged in");
+            return;
+        }
+
+        await createProject(
+            { title, description },
+            token
+        );
+
         setTitle("");
         setDescription("");
         onProjectCreated();
@@ -29,6 +41,7 @@ export default function ProjectForm({ onProjectCreated }: Props) {
                 placeholder="Project title"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
+                required
             />
 
             <textarea
@@ -36,6 +49,7 @@ export default function ProjectForm({ onProjectCreated }: Props) {
                 placeholder="Project description"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
+                required
             />
 
             <button

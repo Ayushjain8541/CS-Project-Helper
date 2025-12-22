@@ -1,9 +1,10 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, EmailStr
 from datetime import datetime
 
 class ProjectCreate(BaseModel):
     title: str
     description: str
+
 
 class ProjectResponse(BaseModel):
     id: int
@@ -13,3 +14,8 @@ class ProjectResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+class UserCreate(BaseModel):
+    email: str
+    password: str
